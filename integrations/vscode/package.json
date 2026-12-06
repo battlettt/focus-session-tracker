@@ -1,0 +1,70 @@
+{
+  "name": "focus-session-tracker-statusbar",
+  "displayName": "Focus Session Tracker",
+  "description": "Calm local-only focus session status bar item with click-to-pause/resume and quick-pick distraction logging.",
+  "version": "1.0.0",
+  "publisher": "focus-session-tracker",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "focusTracker.toggle",
+        "title": "Focus: Start / Pause / Resume"
+      },
+      {
+        "command": "focusTracker.start",
+        "title": "Focus: Start Session"
+      },
+      {
+        "command": "focusTracker.distract",
+        "title": "Focus: Log Distraction"
+      },
+      {
+        "command": "focusTracker.stop",
+        "title": "Focus: Stop Session"
+      },
+      {
+        "command": "focusTracker.menu",
+        "title": "Focus: Open Menu"
+      },
+      {
+        "command": "focusTracker.weeklyReview",
+        "title": "Focus: Show Weekly Review"
+      }
+    ],
+    "configuration": {
+      "title": "Focus Session Tracker",
+      "properties": {
+        "focusTracker.dataFile": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to sessions.json. Leave blank to use FOCUS_DATA_FILE, XDG_DATA_HOME, or ~/.local/share/focus-session-tracker/sessions.json."
+        },
+        "focusTracker.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 15,
+          "minimum": 5,
+          "description": "How often to refresh the calm status bar label from disk (seconds)."
+        },
+        "focusTracker.clickAction": {
+          "type": "string",
+          "enum": [
+            "toggle",
+            "menu"
+          ],
+          "default": "toggle",
+          "description": "Action when clicking the status bar item: 'toggle' pauses/resumes (or starts when idle); 'menu' opens the quick-pick action menu."
+        }
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@ or count streaks. A day with no sessions is shown as "-" and nothing more.
 from collections import Counter
 from datetime import timedelta
 
-from .timer import distractions_for, focused_seconds, from_iso, paused_seconds
+from .timer import distractions_for, focused_seconds, from_iso, is_paused, paused_seconds
 
 # Time-of-day blocks by session start hour: (name, first hour, end hour).
 TIME_BLOCKS = [
@@ -26,6 +26,36 @@ def format_duration(seconds):
     if minutes < 60:
         return f"{minutes}m"
     return f"{minutes // 60}h {minutes % 60:02d}m"
+
+
+def format_bar_duration(seconds):
+    """Calm minute-level duration for menu bars and status lines."""
+    minutes = max(0, int(seconds)) // 60
+    if minutes < 60:
+        return f"{minutes}m"
+    return f"{minutes // 60}h {minutes % 60:02d}m"
+
+
+def format_status_bar(session, now):
+    """Short calm label for menu bars and status lines (no streaks or guilt)."""
+    if session is None:
+        return "Focus"
+    label = "Paused" if is_paused(session) else "Focus"
+    return f"{label} \u00b7 {format_bar_duration(focused_seconds(session, now))}"
+
+
+def day_summary(state, day):
+    """Finished sessions and distractions for one calendar day."""
+    sessions = filter_sessions(state["sessions"], since=day, until=day)
+    distractions = [d for d in state["distractions"] if from_iso(d["at"]).date() == day]
+    focused = sum(focused_seconds(s) for s in sessions)
+    return {
+        "date": day.isoformat(),
+        "focused_seconds": focused,
+        "focused": format_duration(focused),
+        "sessions": len(sessions),
+        "distractions": len(distractions),
+    }
 
 
 def format_day(day):
